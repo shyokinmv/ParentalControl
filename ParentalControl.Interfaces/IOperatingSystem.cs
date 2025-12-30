@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,10 +11,13 @@ namespace ParentalControl.Interfaces
     {
         event EventHandler OnProcessStarted;
 
-        string GetHostName();
-        string[] GetProcesses();
+        Task<string> GetHostName();
 
-        void Start();
+        Task<string[]> GetProcesses();
+
+        Task<Bitmap[]> GetScreenshot();
+
+        void Start(CancellationToken cancellationToken);
         void Stop();
     }
 }

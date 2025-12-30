@@ -1,6 +1,8 @@
 ﻿using ParentalControl.Interfaces;
 using System.Diagnostics;
+using System.Drawing;
 using System.Management;
+using System.Windows.Forms;
 
 namespace ParentalControl.BLL
 {
@@ -10,8 +12,12 @@ namespace ParentalControl.BLL
 
         public event EventHandler OnProcessStarted;
 
-        public void Start()
+        CancellationToken _cancellationToken;
+
+        public void Start(CancellationToken cancellationToken)
         {
+            _cancellationToken = cancellationToken;
+
             if (_watcher == null)
             {
                 // Создаем запрос WMI для отслеживания создания новых процессов.
@@ -43,19 +49,47 @@ namespace ParentalControl.BLL
             OnProcessStarted?.Invoke(this, e);
         }
 
-        public string GetHostName()
+        public async Task<string> GetHostName()
         {
             string hostName = Environment.MachineName;
             return hostName;
         }
 
-        public string[] GetProcesses()
+        public async Task<string[]> GetProcesses()
         {
             Process[] processes = Process.GetProcesses();
 
             return processes
                 .Select(p => p.ProcessName)
                 .ToArray();
+        }
+
+        public async Task<Bitmap[]> GetScreenshot()
+        {
+            //Screen? primaryScreen = Screen.PrimaryScreen;
+            Screen[] allScreens = Screen.AllScreens;
+
+            var screenshotList = new List<Bitmap>();
+
+            foreach (Screen screen in allScreens)
+            {
+                var screenshot = new Bitmap(screen.Bounds.Width, screen.Bounds.Height);
+                
+                using (Graphics graphics = Graphics.FromImage(screenshot))
+                {
+                    graphics.CopyFromScreen(
+                        screen.Bounds.Left,
+                        screen.Bounds.Top,
+                        0,
+                        0,
+                        screen.Bounds.Size);
+
+                    //bmp.Save("screenshot.png");  // saves the image
+                    screenshotList.Add(screenshot);
+                }
+            }
+
+            return screenshotList.ToArray();
         }
     }
 }

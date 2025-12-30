@@ -1,7 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ParentalControl.Interfaces;
+using System.Drawing;
 using System.Management;
+using System.Text;
 
 namespace ParentalControl.BLL
 {
@@ -13,6 +15,8 @@ namespace ParentalControl.BLL
 
         IOperatingSystem _os;
 
+        IUserInterface _ui;
+
         private CancellationTokenSource? _cancellationTokenSource;
 
         private Task? _endlessProcess;
@@ -22,6 +26,7 @@ namespace ParentalControl.BLL
         public MyApp(
             IOptions<MyAppConfiguration> options,
             IOperatingSystem os,
+            IUserInterface ui,
             ILogger<MyApp> logger)
         {
             _logger = logger;
@@ -31,6 +36,9 @@ namespace ParentalControl.BLL
 
             _os = os
                 ?? throw new ArgumentNullException(nameof(os));
+
+            _ui = ui
+                ?? throw new ArgumentNullException(nameof(ui));
         }
 
         public async Task Start()
@@ -43,9 +51,18 @@ namespace ParentalControl.BLL
                 CancellationToken cancellationToken = _cancellationTokenSource.Token;
 
                 _os.OnProcessStarted += ProcessStarted;
-                _os.Start();
+                _os.Start(cancellationToken);
 
-                await ShowProcesses();
+                _ui.OnGetProcessListRequest += GetProcessListRequest;
+                _ui.OnGetScreenshotRequest += GetScreenshotRequest;
+
+                await _ui.Start(cancellationToken);
+
+                string computerName = await _os.GetHostName();
+                string startMessage = $"служба запущена {computerName}";
+                await _ui.SendNotification(startMessage);
+
+                //await ShowProcesses();
 
                 _endlessProcess =
                     Task.Run(
@@ -60,12 +77,36 @@ namespace ParentalControl.BLL
             }
         }
 
+        private async void GetProcessListRequest(object? sender, MyEventArgs e)
+        {
+            var chatId = e.ChatId;
+            var logMsg = $"запрошен список процессов {chatId}";
+            
+            await GetProcesses();
+
+            _logger.LogDebug(logMsg);
+        }
+
+        private async void GetScreenshotRequest(object? sender, MyEventArgs e)
+        {
+            var chatId = e.ChatId;
+            var logMsg = $"запрошен скриншот {chatId}";
+
+            await GetScreenshot();
+
+            _logger.LogDebug(logMsg);
+        }
+
         public async Task Stop()
         {
             _logger.LogInformation("Останавливаем процесс...");
 
             _os.OnProcessStarted -= ProcessStarted;
             _os.Stop();
+
+            _ui.OnGetProcessListRequest -= GetProcessListRequest;
+            _ui.OnGetScreenshotRequest -= GetScreenshotRequest;
+            await _ui.Stop();
 
             if (_endlessProcess != null)
             {
@@ -82,32 +123,59 @@ namespace ParentalControl.BLL
             }
         }
 
-        private async Task ShowProcesses()
+        private async Task GetProcesses()
         {
-            string[] processes = _os.GetProcesses();
+            string[] processes = await _os.GetProcesses();
+
+            var stringBuilder = new StringBuilder();
 
             int index = 0;
+            int count = processes.Length;
             foreach (string process in processes)
             {
-                _logger.LogInformation($"{++index}. {process}");
+                string msg = $"{++index}/{count}. {process}";
+
+                stringBuilder.AppendLine(msg);
+                
+                _logger.LogInformation(msg);
+            }
+
+            var message = stringBuilder.ToString();
+            await _ui.SendNotification(message);
+        }
+
+        private async Task GetScreenshot()
+        {
+            Bitmap[] screenshots = await _os.GetScreenshot();
+
+            int i = 0;
+            int count = screenshots.Length;
+            foreach (Bitmap screenshot in screenshots)
+            {
+                string msg = $"{++i}/{count}";
+                
+                await _ui.SendNotification(screenshot, msg);
             }
         }
 
-        private void ProcessStarted(object? sender, EventArgs e)
+        private async void ProcessStarted(object? sender, EventArgs e)
         {
             var ev = (EventArrivedEventArgs)e;
+
             // Получаем объект процесса.
             ManagementBaseObject targetInstance = (ManagementBaseObject)ev.NewEvent["TargetInstance"];
 
             // Выводим информацию о новом процессе.
             var msg = $"Новый процесс: {targetInstance["Name"]}, ID: {targetInstance["ProcessId"]}";
 
+            await _ui.SendNotification(msg);
+
             _logger.LogInformation(msg);
         }
 
         private async Task EndlessProcess(CancellationToken cancellationToken)
         {
-            _logger.LogInformation("Процес стартовал");
+            _logger.LogInformation("Процесс стартовал");
 
             while (!cancellationToken.IsCancellationRequested)
             {
@@ -118,7 +186,7 @@ namespace ParentalControl.BLL
                 await Task.Delay(TimerInterval, cancellationToken);
             }
 
-            _logger.LogInformation("Процес завершен");
+            _logger.LogInformation("Процесс завершен");
         }
 
         #region IDisposable

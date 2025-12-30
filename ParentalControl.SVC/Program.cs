@@ -1,5 +1,6 @@
 using ParentalControl.BLL;
 using ParentalControl.Interfaces;
+using ParentalControl.TelegramUI;
 using Serilog;
 
 namespace ParentalControl.SVC
@@ -30,6 +31,10 @@ namespace ParentalControl.SVC
             });
 
             builder.Services.AddSingleton<IOperatingSystem, WindowsOS>();
+
+            builder.Services.Configure<TelegramBotConfiguration>(builder.Configuration.GetSection(TelegramBotConfiguration.Name));
+
+            builder.Services.AddSingleton<IUserInterface, TelegramUserInterface>();
 
             builder.Services.Configure<MyAppConfiguration>(builder.Configuration.GetSection(MyAppConfiguration.Name));
 

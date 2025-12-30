@@ -11,6 +11,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParentalControl.Interfaces"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParentalControl.SVC", "ParentalControl.SVC\ParentalControl.SVC.csproj", "{C59B5F22-6951-4664-8420-DFE6096E8AD9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParentalControl.TelegramUI", "ParentalControl.TelegramUI\ParentalControl.TelegramUI.csproj", "{392F07BD-BF02-41FB-8673-35C6EFB7A64E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParentalControl.TelegramUITests", "ParentalControl.TelegramUITests\ParentalControl.TelegramUITests.csproj", "{CE4F6C5B-AC7A-45DC-AA95-F9057941E388}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +37,14 @@ Global
 		{C59B5F22-6951-4664-8420-DFE6096E8AD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C59B5F22-6951-4664-8420-DFE6096E8AD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C59B5F22-6951-4664-8420-DFE6096E8AD9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{392F07BD-BF02-41FB-8673-35C6EFB7A64E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{392F07BD-BF02-41FB-8673-35C6EFB7A64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{392F07BD-BF02-41FB-8673-35C6EFB7A64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{392F07BD-BF02-41FB-8673-35C6EFB7A64E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CE4F6C5B-AC7A-45DC-AA95-F9057941E388}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE4F6C5B-AC7A-45DC-AA95-F9057941E388}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE4F6C5B-AC7A-45DC-AA95-F9057941E388}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE4F6C5B-AC7A-45DC-AA95-F9057941E388}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

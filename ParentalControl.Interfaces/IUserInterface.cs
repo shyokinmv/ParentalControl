@@ -1,9 +1,17 @@
-﻿namespace ParentalControl.Interfaces
+﻿using System.Drawing;
+
+namespace ParentalControl.Interfaces
 {
     public interface IUserInterface
     {
-        public Task SendNotification(string message);
+        event EventHandler<MyEventArgs> OnGetScreenshotRequest;
 
-        public string GetComputerName();
+        event EventHandler<MyEventArgs> OnGetProcessListRequest;
+
+        Task SendNotification(string message);
+        Task SendNotification(Bitmap screenshot, string caption);
+        Task Start(CancellationToken cancellationToken);
+
+        Task Stop();
     }
 }

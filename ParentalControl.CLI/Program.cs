@@ -4,6 +4,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ParentalControl.BLL;
 using ParentalControl.Interfaces;
+using ParentalControl.TelegramUI;
+//using Serilog;
 
 namespace ParentalControl.CLI
 {
@@ -35,8 +37,17 @@ namespace ParentalControl.CLI
 
             var serviceCollection = new ServiceCollection();
 
+            serviceCollection.AddLogging(builder =>
+            {
+                builder.SetMinimumLevel(LogLevel.Debug);
+                //builder.AddSerilog(Log.Logger, true);
+            });
+
             serviceCollection.Configure<MyAppConfiguration>(
                 configuration.GetSection(MyAppConfiguration.Name));
+
+            serviceCollection.Configure<TelegramBotConfiguration>(
+                configuration.GetSection(TelegramBotConfiguration.Name));
 
             ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
 
@@ -45,8 +56,12 @@ namespace ParentalControl.CLI
             // подключаем дочерние модули
             IOperatingSystem winOs = new WindowsOS();
 
+            var telegramBotLogger = loggerFactory.CreateLogger<TelegramUserInterface>();
+            IOptions<TelegramBotConfiguration> telegramBotOptions = serviceProvider.GetService<IOptions<TelegramBotConfiguration>>();
+            IUserInterface telegramUi = new TelegramUserInterface(telegramBotOptions, telegramBotLogger);
+
             // получаем окончательный экземпляр нашего приложения со всеми зависимостями
-            var myApp = new MyApp(myAppOptions, winOs, myAppLogger);
+            var myApp = new MyApp(myAppOptions, winOs, telegramUi, myAppLogger);
             
             await myApp.Start();
 
@@ -117,9 +132,9 @@ namespace ParentalControl.CLI
                         {
                             logger.LogInformation($"Вы нажали: {pressedKey.Key}");
                         }
-
-                        await Task.Delay(100, cancellationToken);
                     }
+
+                    await Task.Delay(1000, cancellationToken);
                 }
 
                 logger.LogInformation($"Завершение цикла опроса нажатия клавиш");
